@@ -52,7 +52,7 @@ automatic_access_gate/
 
 **How to implement:**
 
-Configure the Raspberry Pi GPIO numbering in physical BOARD mode (using `GPIO.setmode` and disabling warnings with `GPIO.setwarnings`) inside the `AutomaticAccessGate` constructor. Wire the HC-SR501 PIR motion sensor to the 5V supply rail (BOARD pin 2) and common ground (BOARD pin 6); its digital output pin natively operates at 3.3V logic and can be connected directly to BOARD pin 13 (`GPIO 27`). Configure BOARD pin 13 as an input pin via `GPIO.setup`. Inside `is_person_detected`, read the digital signal with `GPIO.input`, verify that the returned value is either `GPIO.LOW` or `GPIO.HIGH` (raising `AutomaticAccessGateError` otherwise), and interpret a high logic level as motion detected.
+Configure the Raspberry Pi GPIO numbering in physical BOARD mode (using `GPIO.setmode`) inside the `AutomaticAccessGate` constructor. Wire the HC-SR501 PIR motion sensor to the 5V supply and common ground; its digital output pin operates at 3.3V logic and can be connected directly to BOARD pin 13. Configure BOARD pin 13 as an input pin via `GPIO.setup`. Inside `is_person_detected`, read the digital signal with `GPIO.input`, verify that the returned value is either `GPIO.LOW` or `GPIO.HIGH` (raising `AutomaticAccessGateError` otherwise), and interpret a high logic level as motion detected.
 
 > **Reminder:** Once you complete Functional Block #1, **COMMIT** your changes before moving on to Functional Block #2.
 
@@ -74,7 +74,7 @@ Configure the Raspberry Pi GPIO numbering in physical BOARD mode (using `GPIO.se
 
 **How to implement:**
 
-Wire the SG90 servo motor to the 5V power rail (BOARD pin 4) and ground (BOARD pin 14), and connect its orange PWM control wire to BOARD pin 12 (`GPIO 18`). In the constructor, configure BOARD pin 12 as an output via `GPIO.setup`, create a 50 Hz PWM controller on that pin with `GPIO.PWM`, start the signal at a 5.0% duty cycle (corresponding to the closed 0.0-degree position), and initialize `gate_angle` to `0.0` and `gate_open` to `False`. Inside `set_gate_angle`, first validate the input type, finiteness, and inclusive bounds `[0.0, 180.0]` before touching the hardware. Convert the target angle linearly to a PWM duty cycle in the 5.0% to 10.0% range (5.0% at 0°, 7.5% at 90°, 10.0% at 180°), apply it using `ChangeDutyCycle`, and update both state attributes accordingly.
+Wire the SG90 servo motor to the 5V power rail and ground, and connect its orange PWM control wire to BOARD pin 12. In the constructor, configure BOARD pin 12 as an output via `GPIO.setup`, create a 50 Hz PWM controller on that pin with `GPIO.PWM`, start the signal at a 5.0% duty cycle (corresponding to the closed 0.0-degree position), and initialize `gate_angle` to `0.0` and `gate_open` to `False`. Inside `set_gate_angle`, first validate the input type and the fact that the parameter is inside the inclusive bounds `[0.0, 180.0]` before touching the hardware. Convert the target angle linearly to a PWM duty cycle in the 5.0% to 10.0% range (5.0% at 0°, 7.5% at 90°, 10.0% at 180°), apply it using `ChangeDutyCycle`, and update both state attributes accordingly.
 
 > **Reminder:** Once you complete Functional Block #2, **COMMIT** your changes before moving on to Functional Block #3.
 
@@ -93,7 +93,7 @@ Wire the SG90 servo motor to the 5V power rail (BOARD pin 4) and ground (BOARD p
 
 **How to implement:**
 
-Delegate motion sensing directly to `is_person_detected` without wrapping the call in a `try/except` block, so any sensor fault naturally propagates to the caller before any servo command is issued. Based on the boolean result, delegate barrier actuation to `set_gate_angle` so that duty-cycle conversion and state updates remain centralized in a single method.
+Use motion sensing directly to `is_person_detected` without wrapping the call in a `try/except` block, so any sensor fault naturally propagates to the caller before any servo command is issued. Based on the boolean result, delegate barrier actuation to `set_gate_angle` so that duty-cycle conversion and state updates remain centralized in a single method.
 
 > **Reminder:** Once you complete Functional Block #3, **COMMIT** your changes before moving on to Functional Block #4.
 
@@ -112,7 +112,7 @@ Delegate motion sensing directly to `is_person_detected` without wrapping the ca
 
 **How to implement:**
 
-Wire the B3F-1020 tactile pushbutton between the 3.3V rail (BOARD pin 1) and BOARD pin 16 (`GPIO 23`) in an Active-HIGH configuration. To prevent floating-pin noise without needing an extra external resistor on the breadboard, configure BOARD pin 16 as an input with the Raspberry Pi's internal pull-down resistor (`GPIO.PUD_DOWN`) via `GPIO.setup` in the constructor (so the pin reads low when released and high when pressed). Inside `close_gate_override`, poll BOARD pin 16 with `GPIO.input` and, only when pressed, invoke `set_gate_angle` with `0.0`. Finally, implement `cleanup` by stopping the PWM controller with `stop` and releasing all configured pins with `GPIO.cleanup`.
+Wire the B3F-1020 tactile pushbutton between the 3.3V rail and BOARD pin 16 in an Active-HIGH configuration. To prevent floating-pin noise without needing an extra external resistor on the breadboard, configure BOARD pin 16 as an input with the Raspberry Pi's internal pull-down resistor (`GPIO.PUD_DOWN`) via `GPIO.setup` in the constructor (so the pin reads low when released and high when pressed). Inside `close_gate_override`, poll BOARD pin 16 with `GPIO.input` and, only when pressed, invoke `set_gate_angle` with `0.0`. Finally, implement `cleanup` by stopping the PWM controller with `stop` and releasing all configured pins with `GPIO.cleanup`.
 
 > **Reminder:** Once you complete Functional Block #4, **COMMIT** your changes before moving on to Functional Block #5.
 
