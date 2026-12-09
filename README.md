@@ -46,6 +46,7 @@ automatic_access_gate/
 
 **What to implement:**
 
+- Ensure the `AutomaticAccessGate` constructor sets the GPIO numbering to physical BOARD mode and configures the PIR sensor pin as an input.
 - Read the PIR motion sensor to check whether something is approaching the gate.
 - Return `True` if motion is detected, or `False` otherwise.
 - If the sensor returns an invalid reading (anything other than `GPIO.HIGH` or `GPIO.LOW`), raise an `AutomaticAccessGateError`.
@@ -57,7 +58,7 @@ automatic_access_gate/
   - configure the Raspberry Pi GPIO numbering in physical BOARD mode using the function `GPIO.setmode`;
   - configure BOARD pin 13 as an input pin using the function `GPIO.setup`.
 - **Method:** Inside the method `AutomaticAccessGate.is_person_detected`:
-  - read the digital signal with `GPIO.input`;
+  - read the digital signal with the function `GPIO.input`;
   - verify that the returned value is either `GPIO.HIGH` or `GPIO.LOW`, raising `AutomaticAccessGateError` otherwise;
   - return `True` if the value is `GPIO.HIGH`, `False` if it is `GPIO.LOW`.
 
@@ -71,6 +72,7 @@ automatic_access_gate/
 
 **What to implement:**
 
+- Ensure the `AutomaticAccessGate` constructor configures the servo pin as a 50 Hz PWM output, starts it at the closed 0.0° position, and initializes the instance fields `AutomaticAccessGate.gate_angle` to `0.0` and `AutomaticAccessGate.gate_open` to `False`.
 - Validate that `angle` is a finite `int` or `float` (and not a `bool`) within `[0.0, 180.0]` degrees. If invalid, raise an `AutomaticAccessGateError`.
 - Position the servo motor to `angle` degrees.
 - Update the instance field `AutomaticAccessGate.gate_angle` to the new angle (as a `float`).
@@ -81,7 +83,7 @@ automatic_access_gate/
 - **Wiring:** Wire the SG90 servo motor to the 5V power rail and ground, and connect its orange PWM control wire to BOARD pin 12.
 - **Constructor:** Inside the `AutomaticAccessGate` constructor:
   - configure BOARD pin 12 as an output pin using the function `GPIO.setup`;
-  - create a 50 Hz PWM controller on that pin using `GPIO.PWM`;
+  - create a 50 Hz PWM controller on that pin using the function `GPIO.PWM`;
   - start the PWM signal at a 5.0% duty cycle (the closed 0.0° position) using the method `PWM.start`;
   - initialize the instance fields `AutomaticAccessGate.gate_angle` to `0.0` and `AutomaticAccessGate.gate_open` to `False`.
 - **Method:** Inside the method `AutomaticAccessGate.set_gate_angle`:
@@ -101,17 +103,18 @@ automatic_access_gate/
 **What to implement:**
 
 - Check for approaching motion by using the method `AutomaticAccessGate.is_person_detected` (see Functional Block #1).
-- If `AutomaticAccessGate.is_person_detected` raises an `AutomaticAccessGateError`, do **NOT** catch it: let it propagate to the caller, leaving the servo, `AutomaticAccessGate.gate_angle`, and `AutomaticAccessGate.gate_open` unchanged.
+- If the method `AutomaticAccessGate.is_person_detected` raises an `AutomaticAccessGateError`, do **NOT** catch it: let it propagate to the caller, leaving the servo and the instance fields `AutomaticAccessGate.gate_angle` and `AutomaticAccessGate.gate_open` unchanged.
 - If motion is detected (`True`), open the gate to `90.0` degrees by using the method `AutomaticAccessGate.set_gate_angle` (see Functional Block #2).
 - Otherwise (`False`), close the gate to `0.0` degrees by using the method `AutomaticAccessGate.set_gate_angle`.
 
 **How to implement:**
 
 - **Wiring:** No additional wiring is needed. This method uses the PIR sensor (Functional Block #1) and the servo motor (Functional Block #2).
+- **Constructor:** No additional setup is needed in the `AutomaticAccessGate` constructor.
 - **Method:** Inside the method `AutomaticAccessGate.update_gate`:
-  - call `AutomaticAccessGate.is_person_detected` **without** wrapping it in a `try/except` block, so that any sensor error propagates to the caller before any servo command is issued;
-  - call `AutomaticAccessGate.set_gate_angle(90.0)` if motion is detected, `AutomaticAccessGate.set_gate_angle(0.0)` otherwise;
-  - do **not** change the duty cycle or the instance fields directly: `AutomaticAccessGate.set_gate_angle` already handles the duty-cycle conversion and the updates to the instance fields `AutomaticAccessGate.gate_angle` and `AutomaticAccessGate.gate_open`.
+  - call the method `AutomaticAccessGate.is_person_detected` **without** wrapping it in a `try/except` block, so that any sensor error propagates to the caller before any servo command is issued;
+  - call the method `AutomaticAccessGate.set_gate_angle(90.0)` if motion is detected, `AutomaticAccessGate.set_gate_angle(0.0)` otherwise;
+  - do **not** change the duty cycle or the instance fields directly: the method `AutomaticAccessGate.set_gate_angle` already handles the duty-cycle conversion and the updates to the instance fields `AutomaticAccessGate.gate_angle` and `AutomaticAccessGate.gate_open`.
 
 > **Reminder:** Once you complete Functional Block #3, **COMMIT** your changes before moving on to Functional Block #4.
 
@@ -123,6 +126,7 @@ automatic_access_gate/
 
 **What to implement:**
 
+- Ensure the `AutomaticAccessGate` constructor configures the pushbutton pin as an input with the internal pull-down resistor.
 - Read the state of the manual override pushbutton.
 - If the pushbutton is **pressed** (`GPIO.HIGH`), close the gate to `0.0` degrees by using the method `AutomaticAccessGate.set_gate_angle` (see Functional Block #2).
 - If the pushbutton is **not pressed** (`GPIO.LOW`), do nothing: leave the servo and the instance fields `AutomaticAccessGate.gate_angle` and `AutomaticAccessGate.gate_open` unchanged.
@@ -132,11 +136,11 @@ automatic_access_gate/
 
 - **Wiring:** Wire the B3F-1020 tactile pushbutton between the 3.3V rail and BOARD pin 16 (Active-HIGH). Use two **diagonally opposite** legs of the button, and never connect it to 5V.
 - **Constructor:** Inside the `AutomaticAccessGate` constructor:
-  - configure BOARD pin 16 as an input pin with the internal pull-down resistor using `GPIO.setup` with `pull_up_down=GPIO.PUD_DOWN`, so the pin reads `GPIO.LOW` when released and `GPIO.HIGH` when pressed.
+  - configure BOARD pin 16 as an input pin with the internal pull-down resistor using the function `GPIO.setup` with `pull_up_down=GPIO.PUD_DOWN`, so the pin reads `GPIO.LOW` when released and `GPIO.HIGH` when pressed.
 - **Method:** Inside the method `AutomaticAccessGate.close_gate_override`:
-  - read BOARD pin 16 with `GPIO.input`;
-  - only if the value is `GPIO.HIGH`, call `AutomaticAccessGate.set_gate_angle(0.0)`.
-- **Cleanup:** Finally, implement `cleanup` by stopping the PWM controller with the method `PWM.stop` and releasing all configured pins with the function `GPIO.cleanup`.
+  - read BOARD pin 16 with the function `GPIO.input`;
+  - only if the value is `GPIO.HIGH`, call the method `AutomaticAccessGate.set_gate_angle(0.0)`.
+- **Cleanup:** Finally, implement the method `AutomaticAccessGate.cleanup` by stopping the PWM controller with the method `PWM.stop` and releasing all configured pins with the function `GPIO.cleanup`.
 
 > **Reminder:** Once you complete Functional Block #4, **COMMIT** your changes before moving on to Functional Block #5.
 
@@ -152,10 +156,12 @@ automatic_access_gate/
 
 **How to implement:**
 
+- **Wiring:** No additional wiring is needed. This loop uses the components from Functional Blocks #1–#4.
 - **Scaffolding:** The outer loop, `AutomaticAccessGateError` fault handling, polling delay, `KeyboardInterrupt` handling, and final `cleanup` call are already scaffolded in `main.py`.
 - **Loop body:** Locate the `IMPLEMENT YOUR CODE HERE` placeholder inside the `while True` loop, remove the `pass` statement, and then:
   - call the method `AutomaticAccessGate.update_gate` on the `gate` instance (see Functional Block #3);
   - call the method `AutomaticAccessGate.close_gate_override` on the `gate` instance (see Functional Block #4);
   - print a clear status line displaying the instance fields `gate.gate_open` and `gate.gate_angle`.
+
 
 > **Reminder:** Once you complete Functional Block #5, **COMMIT** and **PUSH** your changes to complete the task.
