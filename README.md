@@ -48,11 +48,18 @@ automatic_access_gate/
 
 - Read the PIR motion sensor to check whether something is approaching the gate.
 - Return `True` if motion is detected, or `False` otherwise.
-- If the sensor returns an invalid reading (not a valid digital low/high signal), raise an `AutomaticAccessGateError`.
+- If the sensor returns an invalid reading (anything other than `GPIO.HIGH` or `GPIO.LOW`), raise an `AutomaticAccessGateError`.
 
 **How to implement:**
 
-Configure the Raspberry Pi GPIO numbering in physical BOARD mode (using `GPIO.setmode`) inside the `AutomaticAccessGate` constructor. Wire the HC-SR501 PIR motion sensor to the 5V supply and common ground; its digital output pin operates at 3.3V logic and can be connected directly to BOARD pin 13. Configure BOARD pin 13 as an input pin via `GPIO.setup`. Inside `is_person_detected`, read the digital signal with `GPIO.input`, verify that the returned value is either `GPIO.LOW` or `GPIO.HIGH` (raising `AutomaticAccessGateError` otherwise), and interpret a high logic level as motion detected.
+- **Wiring:** Wire the HC-SR501 PIR motion sensor to the 5V supply and common ground. Its digital output pin operates at 3.3V logic and can be connected directly to BOARD pin 13.
+- **Constructor:** Inside the `AutomaticAccessGate` constructor:
+  - configure the Raspberry Pi GPIO numbering in physical BOARD mode using the function `GPIO.setmode`;
+  - configure BOARD pin 13 as an input pin using the function `GPIO.setup`.
+- **Method:** Inside the method `AutomaticAccessGate.is_person_detected`:
+  - read the digital signal with `GPIO.input`;
+  - verify that the returned value is either `GPIO.HIGH` or `GPIO.LOW`, raising `AutomaticAccessGateError` otherwise;
+  - return `True` if the value is `GPIO.HIGH`, `False` if it is `GPIO.LOW`.
 
 > **Reminder:** Once you complete Functional Block #1, **COMMIT** your changes before moving on to Functional Block #2.
 
@@ -62,19 +69,26 @@ Configure the Raspberry Pi GPIO numbering in physical BOARD mode (using `GPIO.se
 
 **Signature:** `AutomaticAccessGate.set_gate_angle(self, angle: float) -> None`
 
-**Parameters:**
-
-- `angle (float)`: target gate barrier angle in degrees, valid within `[0.0, 180.0]` inclusive (`0.0` = closed, `90.0` = open).
-
 **What to implement:**
 
-- Validate that `angle` is a finite `int` or `float` (and not a `bool`) within `[0.0, 180.0]` degrees. If invalid or out of range, raise an `AutomaticAccessGateError`.
+- Validate that `angle` is a finite `int` or `float` (and not a `bool`) within `[0.0, 180.0]` degrees. If invalid, raise an `AutomaticAccessGateError`.
 - Position the servo motor to `angle` degrees.
-- Update `self.gate_angle = float(angle)` and set `self.gate_open = (float(angle) > 0.0)`.
+- Update the instance field `AutomaticAccessGate.gate_angle` to the new angle (as a `float`).
+- Update the instance field `AutomaticAccessGate.gate_open`: `True` if the gate is fully open (180 degrees), `False` otherwise.
 
 **How to implement:**
 
-Wire the SG90 servo motor to the 5V power rail and ground, and connect its orange PWM control wire to BOARD pin 12. In the constructor, configure BOARD pin 12 as an output via `GPIO.setup`, create a 50 Hz PWM controller on that pin with `GPIO.PWM`, start the signal at a 5.0% duty cycle (corresponding to the closed 0.0-degree position), and initialize `gate_angle` to `0.0` and `gate_open` to `False`. Inside `set_gate_angle`, first validate the input type and the fact that the parameter is inside the inclusive bounds `[0.0, 180.0]` before touching the hardware. Convert the target angle linearly to a PWM duty cycle in the 5.0% to 10.0% range (5.0% at 0°, 7.5% at 90°, 10.0% at 180°), apply it using `ChangeDutyCycle`, and update both state attributes accordingly.
+- **Wiring:** Wire the SG90 servo motor to the 5V power rail and ground, and connect its orange PWM control wire to BOARD pin 12.
+- **Constructor:** Inside the `AutomaticAccessGate` constructor:
+  - configure BOARD pin 12 as an output pin using the function `GPIO.setup`;
+  - create a 50 Hz PWM controller on that pin using `GPIO.PWM`;
+  - start the PWM signal at a 5.0% duty cycle (the closed 0.0° position) using the method `PWM.start`;
+  - initialize the instance fields `AutomaticAccessGate.gate_angle` to `0.0` and `AutomaticAccessGate.gate_open` to `False`.
+- **Method:** Inside the method `AutomaticAccessGate.set_gate_angle`:
+  - validate the type and range of `angle` **before** touching the hardware;
+  - convert the angle linearly to a duty cycle between 5.0% and 10.0% (5.0% at 0°, 7.5% at 90°, 10.0% at 180°);
+  - apply it using the method `PWM.ChangeDutyCycle`;
+  - update the instance fields `AutomaticAccessGate.gate_angle` and `AutomaticAccessGate.gate_open`.
 
 > **Reminder:** Once you complete Functional Block #2, **COMMIT** your changes before moving on to Functional Block #3.
 
