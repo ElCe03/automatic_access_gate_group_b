@@ -100,14 +100,18 @@ automatic_access_gate/
 
 **What to implement:**
 
-- Check for approaching motion by calling `self.is_person_detected()`.
-- If `self.is_person_detected()` raises an `AutomaticAccessGateError`, do **NOT** catch it: let it propagate to the caller, leaving the gate, `self.gate_angle`, and `self.gate_open` unchanged.
-- If motion is detected (`True`), open the gate to `90.0` degrees by calling `self.set_gate_angle(90.0)`.
-- Otherwise (`False`), close the gate to `0.0` degrees by calling `self.set_gate_angle(0.0)`.
+- Check for approaching motion by using the method `AutomaticAccessGate.is_person_detected` (see Functional Block #1).
+- If `AutomaticAccessGate.is_person_detected` raises an `AutomaticAccessGateError`, do **NOT** catch it: let it propagate to the caller, leaving the servo, `AutomaticAccessGate.gate_angle`, and `AutomaticAccessGate.gate_open` unchanged.
+- If motion is detected (`True`), open the gate to `90.0` degrees by using the method `AutomaticAccessGate.set_gate_angle` (see Functional Block #2).
+- Otherwise (`False`), close the gate to `0.0` degrees by using the method `AutomaticAccessGate.set_gate_angle`.
 
 **How to implement:**
 
-Use motion sensing directly to `is_person_detected` without wrapping the call in a `try/except` block, so any sensor fault naturally propagates to the caller before any servo command is issued. Based on the boolean result, delegate barrier actuation to `set_gate_angle` so that duty-cycle conversion and state updates remain centralized in a single method.
+- **Wiring:** No additional wiring is needed. This method uses the PIR sensor (Functional Block #1) and the servo motor (Functional Block #2).
+- **Method:** Inside the method `AutomaticAccessGate.update_gate`:
+  - call `AutomaticAccessGate.is_person_detected` **without** wrapping it in a `try/except` block, so that any sensor error propagates to the caller before any servo command is issued;
+  - call `AutomaticAccessGate.set_gate_angle(90.0)` if motion is detected, `AutomaticAccessGate.set_gate_angle(0.0)` otherwise;
+  - do **not** change the duty cycle or the instance fields directly: `AutomaticAccessGate.set_gate_angle` already handles the duty-cycle conversion and the updates to the instance fields `AutomaticAccessGate.gate_angle` and `AutomaticAccessGate.gate_open`.
 
 > **Reminder:** Once you complete Functional Block #3, **COMMIT** your changes before moving on to Functional Block #4.
 
@@ -120,13 +124,19 @@ Use motion sensing directly to `is_person_detected` without wrapping the call in
 **What to implement:**
 
 - Read the state of the manual override pushbutton.
-- If the pushbutton is **pressed**, close the gate to `0.0` degrees by calling `self.set_gate_angle(0.0)`.
-- If the pushbutton is **not pressed**, do nothing and leave the gate, `self.gate_angle`, and `self.gate_open` unchanged.
-- Ensure `cleanup(self) -> None` stops the servo and releases all GPIO resources.
+- If the pushbutton is **pressed** (`GPIO.HIGH`), close the gate to `0.0` degrees by using the method `AutomaticAccessGate.set_gate_angle` (see Functional Block #2).
+- If the pushbutton is **not pressed** (`GPIO.LOW`), do nothing: leave the servo and the instance fields `AutomaticAccessGate.gate_angle` and `AutomaticAccessGate.gate_open` unchanged.
+- Ensure `AutomaticAccessGate.cleanup(self) -> None` stops the servo and releases all GPIO resources.
 
 **How to implement:**
 
-Wire the B3F-1020 tactile pushbutton between the 3.3V rail and BOARD pin 16 in an Active-HIGH configuration. To prevent floating-pin noise without needing an extra external resistor on the breadboard, configure BOARD pin 16 as an input with the Raspberry Pi's internal pull-down resistor (`GPIO.PUD_DOWN`) via `GPIO.setup` in the constructor (so the pin reads low when released and high when pressed). Inside `close_gate_override`, poll BOARD pin 16 with `GPIO.input` and, only when pressed, invoke `set_gate_angle` with `0.0`. Finally, implement `cleanup` by stopping the PWM controller with `stop` and releasing all configured pins with `GPIO.cleanup`.
+- **Wiring:** Wire the B3F-1020 tactile pushbutton between the 3.3V rail and BOARD pin 16 (Active-HIGH). Use two **diagonally opposite** legs of the button, and never connect it to 5V.
+- **Constructor:** Inside the `AutomaticAccessGate` constructor:
+  - configure BOARD pin 16 as an input pin with the internal pull-down resistor using `GPIO.setup` with `pull_up_down=GPIO.PUD_DOWN`, so the pin reads `GPIO.LOW` when released and `GPIO.HIGH` when pressed.
+- **Method:** Inside the method `AutomaticAccessGate.close_gate_override`:
+  - read BOARD pin 16 with `GPIO.input`;
+  - only if the value is `GPIO.HIGH`, call `AutomaticAccessGate.set_gate_angle(0.0)`.
+- **Cleanup:** Finally, implement `cleanup` by stopping the PWM controller with the method `PWM.stop` and releasing all configured pins with the function `GPIO.cleanup`.
 
 > **Reminder:** Once you complete Functional Block #4, **COMMIT** your changes before moving on to Functional Block #5.
 
@@ -142,6 +152,10 @@ Wire the B3F-1020 tactile pushbutton between the 3.3V rail and BOARD pin 16 in a
 
 **How to implement:**
 
-The outer loop, `AutomaticAccessGateError` fault handling, polling delay, `KeyboardInterrupt` handling, and final `cleanup` call are already scaffolded in `main.py`. Locate the `IMPLEMENT YOUR CODE HERE` placeholder inside the `while True` loop, remove the `pass` statement, and invoke `update_gate` followed by `close_gate_override` on the `gate` instance, then print a clear status line displaying `gate.gate_open` and `gate.gate_angle`.
+- **Scaffolding:** The outer loop, `AutomaticAccessGateError` fault handling, polling delay, `KeyboardInterrupt` handling, and final `cleanup` call are already scaffolded in `main.py`.
+- **Loop body:** Locate the `IMPLEMENT YOUR CODE HERE` placeholder inside the `while True` loop, remove the `pass` statement, and then:
+  - call the method `AutomaticAccessGate.update_gate` on the `gate` instance (see Functional Block #3);
+  - call the method `AutomaticAccessGate.close_gate_override` on the `gate` instance (see Functional Block #4);
+  - print a clear status line displaying the instance fields `gate.gate_open` and `gate.gate_angle`.
 
 > **Reminder:** Once you complete Functional Block #5, **COMMIT** and **PUSH** your changes to complete the task.
