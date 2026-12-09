@@ -50,6 +50,7 @@ automatic_access_gate/
 - Read the PIR motion sensor to check whether something is approaching the gate.
 - Return `True` if motion is detected, or `False` otherwise.
 - If the sensor returns an invalid reading (anything other than `GPIO.HIGH` or `GPIO.LOW`), raise an `AutomaticAccessGateError`.
+- Ensure the method `AutomaticAccessGate.cleanup(self) -> None` releases all GPIO resources.
 
 **How to implement:**
 
@@ -61,6 +62,7 @@ automatic_access_gate/
   - read the digital signal with the function `GPIO.input`;
   - verify that the returned value is either `GPIO.HIGH` or `GPIO.LOW`, raising `AutomaticAccessGateError` otherwise;
   - return `True` if the value is `GPIO.HIGH`, `False` if it is `GPIO.LOW`.
+- **Cleanup:** Implement the method `AutomaticAccessGate.cleanup` by releasing all configured pins with the function `GPIO.cleanup`.
 
 > **Reminder:** Once you complete Functional Block #1, **COMMIT** your changes before moving on to Functional Block #2.
 
@@ -76,7 +78,8 @@ automatic_access_gate/
 - Validate that `angle` is a finite `int` or `float` (and not a `bool`) within `[0.0, 180.0]` degrees. If invalid, raise an `AutomaticAccessGateError`.
 - Position the servo motor to `angle` degrees.
 - Update the instance field `AutomaticAccessGate.gate_angle` to the new angle (as a `float`).
-- Update the instance field `AutomaticAccessGate.gate_open`: `True` if the gate is fully open (180 degrees), `False` otherwise.
+- Update the instance field `AutomaticAccessGate.gate_open`: `True` if `angle > 0.0` (gate open), `False` if `angle == 0.0` (gate closed).
+- Update the method `AutomaticAccessGate.cleanup(self) -> None` to stop the servo PWM controller before releasing all GPIO resources.
 
 **How to implement:**
 
@@ -91,6 +94,7 @@ automatic_access_gate/
   - convert the angle linearly to a duty cycle between 5.0% and 10.0% (5.0% at 0°, 7.5% at 90°, 10.0% at 180°);
   - apply it using the method `PWM.ChangeDutyCycle`;
   - update the instance fields `AutomaticAccessGate.gate_angle` and `AutomaticAccessGate.gate_open`.
+- **Cleanup:** Update the method `AutomaticAccessGate.cleanup` to stop the PWM controller with the method `PWM.stop` before calling `GPIO.cleanup`.
 
 > **Reminder:** Once you complete Functional Block #2, **COMMIT** your changes before moving on to Functional Block #3.
 
@@ -130,7 +134,6 @@ automatic_access_gate/
 - Read the state of the manual override pushbutton.
 - If the pushbutton is **pressed** (`GPIO.HIGH`), close the gate to `0.0` degrees by using the method `AutomaticAccessGate.set_gate_angle` (see Functional Block #2).
 - If the pushbutton is **not pressed** (`GPIO.LOW`), do nothing: leave the servo and the instance fields `AutomaticAccessGate.gate_angle` and `AutomaticAccessGate.gate_open` unchanged.
-- Ensure `AutomaticAccessGate.cleanup(self) -> None` stops the servo and releases all GPIO resources.
 
 **How to implement:**
 
@@ -140,7 +143,6 @@ automatic_access_gate/
 - **Method:** Inside the method `AutomaticAccessGate.close_gate_override`:
   - read BOARD pin 16 with the function `GPIO.input`;
   - only if the value is `GPIO.HIGH`, call the method `AutomaticAccessGate.set_gate_angle(0.0)`.
-- **Cleanup:** Finally, implement the method `AutomaticAccessGate.cleanup` by stopping the PWM controller with the method `PWM.stop` and releasing all configured pins with the function `GPIO.cleanup`.
 
 > **Reminder:** Once you complete Functional Block #4, **COMMIT** your changes before moving on to Functional Block #5.
 
