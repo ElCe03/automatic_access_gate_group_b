@@ -15,14 +15,33 @@ def main():
     try:
         while True:
             try:
+                print("\n----- LOOP START -----")
+
+                # PIR status
+                detected = gate.is_person_detected()
+                print(f"PIR detected: {detected}")
+
+                # Automatic gate update
                 gate.update_gate()
-                time.sleep(0.5)
-                gate.close_gate_override()
                 print(
-                    f"Gate open: {gate.gate_open}, "
-                    f"angle: {gate.gate_angle}"
+                    f"After update_gate() -> "
+                    f"open={gate.gate_open}, "
+                    f"angle={gate.gate_angle}"
                 )
-                time.sleep(0.5)
+
+                # Manual override
+                print("Checking override button...")
+                gate.close_gate_override()
+
+                print(
+                    f"Final state -> "
+                    f"open={gate.gate_open}, "
+                    f"angle={gate.gate_angle}"
+                )
+
+                print("----- LOOP END -----")
+
+                time.sleep(0.2)
 
             except AutomaticAccessGateError as e:
                 print(f"[FAULT] {e}")
