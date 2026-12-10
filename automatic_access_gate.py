@@ -1,3 +1,6 @@
+import math
+import time
+
 try:
     import RPi.GPIO as GPIO
 except (ImportError, RuntimeError):
@@ -23,8 +26,6 @@ class AutomaticAccessGate:
             raise AutomaticAccessGateError()
         return value == GPIO.HIGH
 
-
-
     def set_gate_angle(self, angle: float) -> None:
         if (
                 isinstance(angle, bool)
@@ -35,9 +36,14 @@ class AutomaticAccessGate:
         ):
             raise AutomaticAccessGateError()
 
+        if hasattr(self, "gate_angle") and self.gate_angle == float(angle):
+            return
+
         duty_cycle = 5.0 + (angle / 180.0) * 5.0
 
         self.servo.ChangeDutyCycle(duty_cycle)
+
+        time.sleep(0.3)
 
         self.gate_angle = float(angle)
         self.gate_open = angle > 0.0
@@ -46,9 +52,11 @@ class AutomaticAccessGate:
         detected = self.is_person_detected()
 
         if detected:
-            self.set_gate_angle(90.0)
+            if self.gate_angle != 90.0:
+                self.set_gate_angle(90.0)
         else:
-            self.set_gate_angle(0.0)
+            if self.gate_angle != 0.0:
+                self.set_gate_angle(0.0)
 
     def close_gate_override(self) -> None:
         button = GPIO.input(16)
