@@ -11,14 +11,17 @@ from automatic_access_gate_error import AutomaticAccessGateError
 class AutomaticAccessGate:
     def __init__(self):
         GPIO.setmode(GPIO.BOARD)
+
         GPIO.setup(13, GPIO.IN)
+        GPIO.setup(12, GPIO.OUT)
+
         self.servo = GPIO.PWM(12, 50)
         self.servo.start(5.0)
 
         self.gate_angle = 0.0
         self.gate_open = False
-        GPIO.setup(16,GPIO.IN,pull_up_down=GPIO.PUD_DOWN)
-        pass
+
+        GPIO.setup(16, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
 
     def is_person_detected(self) -> bool:
         value = GPIO.input(13)
