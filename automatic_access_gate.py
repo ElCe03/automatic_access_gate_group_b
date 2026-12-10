@@ -7,10 +7,17 @@ from automatic_access_gate_error import AutomaticAccessGateError
 
 class AutomaticAccessGate:
     def __init__(self):
+        GPIO.setmode(GPIO.BOARD)
+        GPIO.setup(13, GPIO.IN)
         pass
 
     def is_person_detected(self) -> bool:
-        pass
+        value = GPIO.input(13)
+        if value not in (GPIO.HIGH, GPIO.LOW):
+            raise AutomaticAccessGateError()
+        return value == GPIO.HIGH
+
+
 
     def set_gate_angle(self, angle: float) -> None:
         pass
@@ -22,4 +29,5 @@ class AutomaticAccessGate:
         pass
 
     def cleanup(self) -> None:
-        pass
+        GPIO.cleanup()
+
