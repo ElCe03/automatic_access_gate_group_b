@@ -11,7 +11,7 @@ def main():
     print("Press Ctrl+C to stop.\n")
 
     gate = AutomaticAccessGate()
-
+    print(gate)
     try:
         while True:
             try:
