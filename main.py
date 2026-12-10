@@ -11,7 +11,8 @@ def main():
     print("Press Ctrl+C to stop.\n")
 
     gate = AutomaticAccessGate()
-    print(gate)
+    print(gate.gate_angle)
+    print(gate.gate_open)
     try:
         while True:
             try:
