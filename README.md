@@ -167,4 +167,5 @@ automatic_access_gate/
   - print a clear status line displaying the instance fields `gate.gate_open` and `gate.gate_angle`.
 
 
-> **Reminder:** Once you complete Functional Block #5, **COMMIT** and **PUSH** your changes to complete the task.
+
+> **Reminder:** Once you complete the **Functional Block 5**, **COMMIT** and **PUSH** your changes to complete the task.  Then, fill in the **POST-QUESTIONNAIRE**: <https://forms.gle/UUvJ4hc7JErp5bak9>
