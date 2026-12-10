@@ -41,7 +41,7 @@ def main():
 
                 print("----- LOOP END -----")
 
-                time.sleep(0.2)
+                time.sleep(2)
 
             except AutomaticAccessGateError as e:
                 print(f"[FAULT] {e}")

@@ -46,7 +46,7 @@ class AutomaticAccessGate:
 
         self.servo.ChangeDutyCycle(duty_cycle)
 
-        time.sleep(0.3)
+        time.sleep(1)
 
         self.gate_angle = float(angle)
         self.gate_open = angle > 0.0
