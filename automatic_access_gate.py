@@ -14,6 +14,7 @@ class AutomaticAccessGate:
 
         self.gate_angle = 0.0
         self.gate_open = False
+        GPIO.setup(16,GPIO.IN,pull_up_down=GPIO.PUD_DOWN)
         pass
 
     def is_person_detected(self) -> bool:
@@ -50,7 +51,10 @@ class AutomaticAccessGate:
             self.set_gate_angle(0.0)
 
     def close_gate_override(self) -> None:
-        pass
+        button = GPIO.input(16)
+
+        if button == GPIO.HIGH:
+            self.set_gate_angle(0.0)
 
     def cleanup(self) -> None:
         self.servo.stop()
